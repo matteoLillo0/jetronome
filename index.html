@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACKBEAT — Vintage Precision Metronome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="chassis">
+
+  <!-- ===== TOP PLATE : BRAND PLAQUE ===== -->
+  <header class="plaque">
+    <div class="plaque-text">
+      <span class="plaque-title">RACKBEAT</span>
+      <span class="plaque-sub">PRECISION METRONOME · SERIES II</span>
+    </div>
+    <div class="indicator-lamp" id="powerLed" title="Engine status"></div>
+  </header>
+
+  <!-- ===== TRANSPORT PANEL ===== -->
+  <section class="panel transport-panel">
+    <div class="panel-tag">TRANSPORT</div>
+
+    <div class="transport-grid">
+
+      <!-- LED tempo readout + rocker nudge buttons -->
+      <div class="tempo-unit">
+        <div class="rocker rocker-minus" id="tempoDown" aria-label="Decrease tempo">▼</div>
+        <div class="led-window">
+          <span id="bpmValue">120</span>
+          <span class="led-unit">BPM</span>
+        </div>
+        <div class="rocker rocker-plus" id="tempoUp" aria-label="Increase tempo">▲</div>
+      </div>
+
+      <input type="range" id="tempoSlider" min="30" max="300" value="120" step="1" class="fader fader-horizontal">
+
+      <div class="transport-row">
+        <button class="patch-btn small" id="tapTempo">
+          <span class="patch-label">TAP</span>
+        </button>
+
+        <button class="power-switch" id="playStopBtn">
+          <span class="switch-led" id="switchLed"></span>
+          <span id="playLabel">START</span>
+        </button>
+
+        <div class="fader-unit">
+          <label for="masterVolume">LEVEL</label>
+          <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.8" class="fader fader-horizontal small">
+        </div>
+      </div>
+
+      <div class="playhead-track" id="playheadStrip">
+        <div class="playhead-lamp" id="playheadLed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== METER PANEL ===== -->
+  <section class="panel meter-panel">
+    <div class="panel-tag">METER</div>
+
+    <div class="meter-grid">
+
+      <!-- mechanical counter window for BEATS (numerator) -->
+      <div class="counter-unit">
+        <span class="counter-caption">BEATS</span>
+        <div class="counter-window">
+          <button class="counter-btn" id="numeratorDown" aria-label="Fewer beats">–</button>
+          <span id="numeratorDisplay">4</span>
+          <button class="counter-btn" id="numeratorUp" aria-label="More beats">+</button>
+        </div>
+      </div>
+
+      <!-- segmented toggle for UNIT (denominator) -->
+      <div class="toggle-unit">
+        <span class="counter-caption">NOTE VALUE</span>
+        <div class="toggle-group" id="denominatorGroup">
+          <button class="toggle-seg" data-value="4">/4</button>
+          <button class="toggle-seg" data-value="8">/8</button>
+          <button class="toggle-seg" data-value="16">/16</button>
+        </div>
+      </div>
+
+      <!-- segmented toggle for SUBDIVISION -->
+      <div class="toggle-unit wide">
+        <span class="counter-caption">SUBDIVIDE</span>
+        <div class="toggle-group" id="subdivisionGroup">
+          <button class="toggle-seg" data-value="1">SIMPLE</button>
+          <button class="toggle-seg" data-value="2">8THS</button>
+          <button class="toggle-seg" data-value="3">TRIP.</button>
+          <button class="toggle-seg" data-value="4">16THS</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== VOICE PANEL (rotary selector) ===== -->
+  <section class="panel voice-panel">
+    <div class="panel-tag">VOICE</div>
+    <div class="voice-grid">
+      <div class="knob-wrap">
+        <div class="knob" id="voiceKnob" tabindex="0" role="button" aria-label="Cycle sound voice">
+          <div class="knob-pointer" id="knobPointer"></div>
+        </div>
+      </div>
+      <div class="voice-info">
+        <div class="voice-name" id="voiceName">Acoustic Woodblock</div>
+        <div class="knob-labels" id="knobLabels"><!-- populated by JS --></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ACCENT GRID (step sequencer) ===== -->
+  <section class="panel grid-panel">
+    <div class="panel-tag">
+      ACCENT MAP
+      <span class="panel-hint">tap a pad — strong → weak → mute</span>
+    </div>
+    <div class="step-grid" id="stepGrid"><!-- populated by JS --></div>
+    <div class="legend">
+      <div class="legend-item"><span class="swatch strong"></span> Strong</div>
+      <div class="legend-item"><span class="swatch weak"></span> Weak</div>
+      <div class="legend-item"><span class="swatch mute"></span> Mute</div>
+    </div>
+  </section>
+
+  <!-- ===== PRESET PATCHBAY ===== -->
+  <section class="panel presets-panel">
+    <div class="panel-tag">PRESET PATCHES</div>
+    <div class="patch-row">
+      <button class="patch-btn" id="presetJazz">
+        <span class="patch-label">JAZZ<br><small>2 &amp; 4 only</small></span>
+      </button>
+      <button class="patch-btn" id="presetHalftime">
+        <span class="patch-label">HALF-TIME<br><small>1 &amp; 3 only</small></span>
+      </button>
+      <button class="patch-btn" id="presetAllStrong">
+        <span class="patch-label">ALL STRONG<br><small>every beat</small></span>
+      </button>
+      <button class="patch-btn" id="presetReset">
+        <span class="patch-label">RESET<br><small>default map</small></span>
+      </button>
+    </div>
+  </section>
+
+  <footer class="chassis-footer">
+    SPACE = START/STOP &nbsp;·&nbsp; SAMPLE-ACCURATE WEB AUDIO SCHEDULER
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
